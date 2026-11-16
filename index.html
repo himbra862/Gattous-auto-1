@@ -1,0 +1,2416 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Gattous Auto — Catalogue Pièces Détachées</title>
+    <meta name="description" content="Application hors ligne de gestion et recherche rapide de pièces détachées automobiles Kia & Hyundai." />
+    <meta property="og:title" content="Gattous Auto" />
+    <meta property="og:description" content="Catalogue hors ligne et recherche instantanée de références pièces auto." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0F172A" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Gattous Auto" />
+    <link id="favicon-svg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338BDF8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%2338BDF8'/%3E%3Cpath d='M32 8v6M32 50v6M8 32h6M50 32h6M15.03 15.03l4.24 4.24M44.73 44.73l4.24 4.24M48.97 15.03l-4.24 4.24M19.27 44.73l-4.24 4.24' stroke='%2338BDF8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link id="apple-touch-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338BDF8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%2338BDF8'/%3E%3C/svg%3E" />
+    <style>
+      :root {
+        --bg-canvas: #0f172a;
+        --bg-surface: #1e293b;
+        --bg-surface-hover: #26354d;
+        --bg-input: #0b1220;
+        --border-subtle: rgba(148, 163, 184, 0.14);
+        --border-strong: rgba(148, 163, 184, 0.28);
+        --text-primary: #f8fafc;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --accent: #38bdf8;
+        --accent-hover: #7dd3fc;
+        --accent-soft: rgba(56, 189, 248, 0.14);
+        --accent-border: rgba(56, 189, 248, 0.36);
+        --success: #22c55e;
+        --success-soft: rgba(34, 197, 94, 0.16);
+        --danger: #ef4444;
+        --danger-soft: rgba(239, 68, 68, 0.14);
+        --radius-card: 14px;
+        --radius-control: 10px;
+        --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "SF Pro Display", Roboto, "Noto Sans Arabic", "Helvetica Neue", Arial, sans-serif;
+        --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        -webkit-text-size-adjust: 100%;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        padding-bottom: env(safe-area-inset-bottom, 24px);
+      }
+
+      button, input {
+        font-family: inherit;
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        border: none;
+        background: none;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      button:focus-visible, input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      @media (min-width: 640px) {
+        .container {
+          padding-left: 24px;
+          padding-right: 24px;
+        }
+      }
+
+      /* Offline Banner */
+      .offline-banner {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 8px 16px;
+        background-color: rgba(56, 189, 248, 0.14);
+        border-bottom: 1px solid var(--accent-border);
+        color: #bae6fd;
+        font-size: 0.8125rem;
+        font-weight: 500;
+      }
+
+      /* Header & Automotive Showcase Banner (Non-sticky to preserve mobile viewport) */
+      .app-header {
+        padding-top: max(14px, env(safe-area-inset-top, 14px));
+        padding-bottom: 14px;
+        background: linear-gradient(180deg, #131f38 0%, var(--bg-canvas) 100%);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--accent-border);
+      }
+
+      .brand-name {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      /* Automotive Hero Strip featuring Kia & Hyundai vector visual */
+      .auto-banner {
+        margin-top: 12px;
+        background: linear-gradient(135deg, #162238 0%, #1e293b 65%, #172554 100%);
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        overflow: hidden;
+      }
+
+      .auto-banner-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+
+      .auto-banner-title {
+        margin: 0;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        letter-spacing: -0.01em;
+      }
+
+      .auto-banner-sub {
+        margin: 0;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      .auto-banner-art {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+      }
+
+      .auto-banner-art svg {
+        width: 150px;
+        height: auto;
+        display: block;
+      }
+
+      @media (min-width: 640px) {
+        .auto-banner {
+          padding: 14px 20px;
+        }
+        .auto-banner-title {
+          font-size: 1rem;
+        }
+        .auto-banner-art svg {
+          width: 210px;
+        }
+      }
+
+      @media (max-width: 400px) {
+        .auto-banner-art svg {
+          width: 118px;
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: var(--radius-control);
+        font-size: 0.875rem;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 120ms var(--ease-out), color 150ms var(--ease-out);
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn-primary {
+        background-color: var(--accent);
+        color: #0b1220;
+      }
+
+      .btn-primary:hover {
+        background-color: var(--accent-hover);
+      }
+
+      .btn-secondary {
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .btn-secondary:hover {
+        background-color: var(--bg-surface-hover);
+        border-color: var(--border-strong);
+      }
+
+      .btn-ghost {
+        background-color: transparent;
+        color: var(--text-secondary);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .btn-ghost:hover {
+        color: var(--text-primary);
+        background-color: var(--bg-surface);
+      }
+
+      .btn-danger {
+        background-color: var(--danger-soft);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.35);
+      }
+
+      .btn-danger:hover {
+        background-color: rgba(239, 68, 68, 0.24);
+        color: #ffffff;
+      }
+
+      .btn-install {
+        background-color: var(--bg-surface);
+        color: var(--accent);
+        border: 1px solid var(--accent-border);
+        padding: 0 12px;
+      }
+
+      .btn-install:hover {
+        background-color: var(--accent-soft);
+      }
+
+      .btn-settings {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border-radius: var(--radius-control);
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+      }
+
+      .btn-settings:hover {
+        color: var(--accent);
+        border-color: var(--accent-border);
+        background-color: var(--bg-surface-hover);
+      }
+
+      .gear-svg {
+        animation: slowSpin 14s linear infinite;
+        transform-origin: center;
+      }
+
+      .btn-settings:hover .gear-svg {
+        animation-duration: 3s;
+      }
+
+      @keyframes slowSpin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+
+      /* Sticky Search Bar */
+      .search-sticky {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background-color: rgba(15, 23, 42, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-subtle);
+        padding-top: 10px;
+        padding-bottom: 10px;
+      }
+
+      .search-box {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 14px;
+        width: 20px;
+        height: 20px;
+        color: var(--text-muted);
+        pointer-events: none;
+        transition: color 150ms var(--ease-out);
+      }
+
+      .search-input {
+        width: 100%;
+        height: 48px;
+        padding: 0 48px 0 44px;
+        border-radius: 12px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        font-size: 1rem;
+        font-weight: 500;
+        transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+      }
+
+      .search-input::placeholder {
+        color: var(--text-muted);
+        font-weight: 400;
+      }
+
+      .search-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        background-color: var(--bg-surface-hover);
+      }
+
+      .search-box:focus-within .search-icon {
+        color: var(--accent);
+      }
+
+      .search-clear {
+        position: absolute;
+        right: 4px;
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        color: var(--text-secondary);
+        transition: color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+      }
+
+      .search-clear:hover {
+        color: var(--text-primary);
+        background-color: rgba(255, 255, 255, 0.06);
+      }
+
+      /* Clean Status Line (Main Screen Focused on Search + Results) */
+      .results-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 14px;
+        padding-bottom: 14px;
+      }
+
+      .meta-summary {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .meta-strong {
+        color: var(--text-primary);
+        font-weight: 600;
+      }
+
+      .meta-sep {
+        color: var(--text-muted);
+        user-select: none;
+      }
+
+      /* Parts Grid */
+      .parts-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        padding-bottom: 48px;
+      }
+
+      @media (min-width: 640px) {
+        .parts-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 14px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .parts-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 16px;
+        }
+      }
+
+      .part-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-card);
+        padding: 16px;
+        gap: 14px;
+        transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), transform 180ms var(--ease-out);
+        animation: cardEnter 200ms var(--ease-out) both;
+      }
+
+      .part-card:hover {
+        border-color: var(--accent-border);
+        background-color: var(--bg-surface-hover);
+      }
+
+      @keyframes cardEnter {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .part-body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .part-name {
+        margin: 0;
+        font-size: 1.0625rem;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--text-primary);
+        letter-spacing: 0.005em;
+        word-break: break-word;
+      }
+
+      .part-ref-row {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .part-ref-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+        flex-shrink: 0;
+      }
+
+      .part-ref-code {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--accent);
+        letter-spacing: 0.02em;
+        word-break: break-all;
+      }
+
+      mark.hl {
+        background-color: rgba(56, 189, 248, 0.26);
+        color: #e0f2fe;
+        border-radius: 3px;
+        padding: 0 2px;
+      }
+
+      .part-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(148, 163, 184, 0.12);
+      }
+
+      .btn-copy {
+        flex: 1;
+        min-height: 44px;
+        background-color: var(--accent-soft);
+        color: var(--accent-hover);
+        border: 1px solid var(--accent-border);
+        border-radius: var(--radius-control);
+        font-size: 0.875rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 12px;
+        white-space: nowrap;
+        transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 120ms var(--ease-out);
+      }
+
+      .btn-copy:hover {
+        background-color: rgba(56, 189, 248, 0.24);
+      }
+
+      .btn-copy:active {
+        transform: scale(0.98);
+      }
+
+      .btn-copy.copied {
+        background-color: var(--success-soft);
+        color: #86efac;
+        border-color: rgba(34, 197, 94, 0.4);
+      }
+
+      .btn-edit {
+        min-height: 44px;
+        min-width: 84px;
+        padding: 0 14px;
+        background-color: transparent;
+        color: var(--text-secondary);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-control);
+        font-size: 0.875rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+      }
+
+      .btn-edit:hover {
+        color: var(--text-primary);
+        background-color: rgba(255, 255, 255, 0.05);
+        border-color: var(--border-strong);
+      }
+
+      /* Empty State */
+      .empty-state {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-card);
+        padding: 40px 24px;
+        text-align: center;
+        max-width: 520px;
+        margin: 24px auto;
+      }
+
+      .empty-icon {
+        width: 44px;
+        height: 44px;
+        margin: 0 auto 14px;
+        color: var(--text-muted);
+      }
+
+      .empty-title {
+        margin: 0 0 6px;
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .empty-desc {
+        margin: 0 0 20px;
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      .empty-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      /* Modals & Bottom Sheets */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background-color: rgba(7, 11, 22, 0.78);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 0;
+        animation: fadeIn 150ms var(--ease-out);
+      }
+
+      @media (min-width: 640px) {
+        .modal-backdrop {
+          align-items: center;
+          padding: 24px;
+        }
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      .modal-sheet {
+        width: 100%;
+        max-width: 480px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        border-radius: 20px 20px 0 0;
+        padding: 12px 20px max(24px, env(safe-area-inset-bottom, 24px));
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+        animation: sheetUp 190ms var(--ease-out);
+        max-height: 90dvh;
+        overflow-y: auto;
+      }
+
+      @media (min-width: 640px) {
+        .modal-sheet {
+          border-radius: 16px;
+          padding: 24px;
+          animation: modalPop 180ms var(--ease-out);
+        }
+      }
+
+      @keyframes sheetUp {
+        from { transform: translateY(24px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+
+      @keyframes modalPop {
+        from { transform: scale(0.97); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+      }
+
+      .sheet-handle {
+        width: 40px;
+        height: 4px;
+        border-radius: 999px;
+        background-color: rgba(255, 255, 255, 0.18);
+        margin: 0 auto 16px;
+      }
+
+      @media (min-width: 640px) {
+        .sheet-handle {
+          display: none;
+        }
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .modal-title {
+        margin: 0;
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .btn-icon-close {
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        color: var(--text-secondary);
+        margin-right: -8px;
+      }
+
+      .btn-icon-close:hover {
+        color: var(--text-primary);
+        background-color: rgba(255, 255, 255, 0.06);
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 16px;
+      }
+
+      .form-label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .form-input {
+        width: 100%;
+        min-height: 48px;
+        padding: 10px 14px;
+        border-radius: var(--radius-control);
+        background-color: var(--bg-input);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        font-size: 1rem;
+        transition: border-color 150ms var(--ease-out);
+      }
+
+      .form-input:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+
+      .form-input.mono {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .form-error {
+        margin: 0 0 14px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background-color: var(--danger-soft);
+        border: 1px solid rgba(239, 68, 68, 0.35);
+        color: #fca5a5;
+        font-size: 0.875rem;
+      }
+
+      .modal-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+      }
+
+      .modal-footer-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-left: auto;
+      }
+
+      /* Settings Panel Sections */
+      .settings-info {
+        margin: 0 0 16px;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .settings-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .settings-btn {
+        width: 100%;
+        min-height: 52px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        background-color: var(--bg-input);
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-align: left;
+        transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+      }
+
+      .settings-btn:hover {
+        background-color: var(--bg-surface-hover);
+        border-color: var(--accent-border);
+      }
+
+      .settings-btn-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .settings-btn-icon {
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .settings-btn-title {
+        display: block;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .settings-btn-desc {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      .settings-divider {
+        height: 1px;
+        background-color: var(--border-subtle);
+        margin: 14px 0;
+      }
+
+      .settings-btn-danger {
+        border-color: rgba(239, 68, 68, 0.25);
+      }
+
+      .settings-btn-danger:hover {
+        background-color: var(--danger-soft);
+        border-color: rgba(239, 68, 68, 0.45);
+      }
+
+      .settings-btn-danger .settings-btn-icon,
+      .settings-btn-danger .settings-btn-title {
+        color: #fca5a5;
+      }
+
+      /* Import Preview Table */
+      .preview-table-wrap {
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        overflow: hidden;
+        background-color: var(--bg-input);
+        margin: 14px 0 18px;
+      }
+
+      .preview-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.8125rem;
+        text-align: left;
+      }
+
+      .preview-table th {
+        padding: 8px 12px;
+        color: var(--text-muted);
+        font-weight: 600;
+        border-bottom: 1px solid var(--border-subtle);
+        background-color: rgba(255, 255, 255, 0.02);
+      }
+
+      .preview-table td {
+        padding: 8px 12px;
+        color: var(--text-primary);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        max-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .preview-table tr:last-child td {
+        border-bottom: none;
+      }
+
+      .preview-table td.mono {
+        font-family: var(--font-mono);
+        color: var(--accent);
+      }
+
+      .import-actions-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .import-actions-stack .btn {
+        width: 100%;
+        min-height: 48px;
+      }
+
+      /* Toast */
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: max(20px, env(safe-area-inset-bottom, 20px));
+        transform: translateX(-50%) translateY(12px);
+        z-index: 60;
+        background-color: #162238;
+        color: var(--text-primary);
+        border: 1px solid var(--accent-border);
+        border-radius: 12px;
+        padding: 10px 16px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+        max-width: calc(100vw - 32px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .ios-steps {
+        margin: 12px 0 20px;
+        padding-left: 20px;
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .ios-steps strong {
+        color: var(--text-primary);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="offline-banner" class="offline-banner hidden" role="status" aria-live="polite">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="1" y1="1" x2="23" y2="23"></line>
+        <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+        <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+        <line x1="12" y1="20" x2="12.01" y2="20"></line>
+      </svg>
+      <span>Mode hors ligne actif — Données sauvegardées sur l'appareil</span>
+    </div>
+
+    <header class="app-header">
+      <div class="container">
+        <div class="header-inner">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="32" r="22" stroke="#38BDF8" stroke-width="4.5" />
+                <circle cx="32" cy="32" r="7.5" fill="#38BDF8" />
+                <path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M50.4 13.6l-5 5M18.6 45.4l-5 5" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h1 class="brand-name">Gattous Auto</h1>
+          </div>
+
+          <div class="header-actions">
+            <button id="btn-install" type="button" class="btn btn-install hidden" aria-label="Installer l'application Gattous Auto">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Installer</span>
+            </button>
+
+            <button id="btn-add-part" type="button" class="btn btn-primary">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Ajouter</span>
+            </button>
+
+            <button id="btn-settings" type="button" class="btn-settings" aria-label="Paramètres et gestion des données" title="Paramètres">
+              <svg class="gear-svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="auto-banner">
+          <div class="auto-banner-copy">
+            <p class="auto-banner-title">Spécialiste Pièces Auto — Kia &amp; Hyundai</p>
+            <p class="auto-banner-sub">Recherche instantanée par désignation ou référence OEM</p>
+          </div>
+          <div class="auto-banner-art" aria-hidden="true">
+            <svg viewBox="0 0 240 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Badges Kia & Hyundai -->
+              <rect x="4" y="6" width="52" height="20" rx="5" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.45" />
+              <text x="30" y="19.5" text-anchor="middle" fill="#38BDF8" font-size="10.5" font-weight="800" letter-spacing="1.6" font-family="system-ui, sans-serif">KIA</text>
+              <rect x="64" y="6" width="76" height="20" rx="5" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.45" />
+              <text x="102" y="19.5" text-anchor="middle" fill="#E2E8F0" font-size="9.5" font-weight="700" letter-spacing="1.1" font-family="system-ui, sans-serif">HYUNDAI</text>
+              <!-- Modern SUV / Crossover Vector Silhouette -->
+              <path d="M18 58H30C32 50 40 46 48 46C56 46 64 50 66 58H166C168 50 176 46 184 46C192 46 200 50 202 58H222C226 58 228 54 227 50L221 41C218 37 210 35 198 34L168 23C156 18 136 16 112 16C84 16 64 21 48 31L26 36C18 38 14 44 14 52C14 56 15 58 18 58Z" fill="#0F172A" stroke="#38BDF8" stroke-width="2" stroke-linejoin="round" />
+              <path d="M72 31L92 21H142L162 31H72Z" fill="#1E293B" stroke="#7DD3FC" stroke-opacity="0.55" stroke-width="1.3" />
+              <line x1="115" y1="21" x2="115" y2="31" stroke="#7DD3FC" stroke-opacity="0.55" stroke-width="1.3" />
+              <!-- Headlight & Taillight -->
+              <path d="M214 42L224 44" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M16 44L25 43" stroke="#F43F5E" stroke-width="2.2" stroke-linecap="round" />
+              <!-- Wheels -->
+              <circle cx="48" cy="59" r="12" fill="#0F172A" stroke="#38BDF8" stroke-width="2.2" />
+              <circle cx="48" cy="59" r="5" fill="#38BDF8" fill-opacity="0.3" stroke="#7DD3FC" stroke-width="1.4" />
+              <circle cx="184" cy="59" r="12" fill="#0F172A" stroke="#38BDF8" stroke-width="2.2" />
+              <circle cx="184" cy="59" r="5" fill="#38BDF8" fill-opacity="0.3" stroke="#7DD3FC" stroke-width="1.4" />
+              <!-- Ground Horizon -->
+              <line x1="8" y1="73" x2="232" y2="73" stroke="#38BDF8" stroke-opacity="0.25" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="search-sticky">
+      <div class="container">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <label for="search-input" class="sr-only">Rechercher une pièce par nom ou numéro de référence</label>
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            dir="auto"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="Rechercher une pièce ou une REF (ex : filtre, Kia, 58101)..."
+          />
+          <button id="btn-clear-search" type="button" class="search-clear hidden" aria-label="Effacer la recherche">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <main class="container">
+      <div class="results-bar">
+        <div id="meta-summary" class="meta-summary" aria-live="polite">
+          <span class="meta-strong">0 pièce</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span>Stockage local</span>
+        </div>
+      </div>
+
+      <section id="parts-grid" class="parts-grid" aria-label="Liste des pièces détachées"></section>
+      <section id="empty-state" class="empty-state hidden" aria-live="polite"></section>
+    </main>
+
+    <!-- Hidden CSV Input -->
+    <input id="csv-file-input" type="file" accept=".csv,text/csv,text/plain,.txt" class="sr-only" />
+
+    <!-- Modal Paramètres & Gestion des Données -->
+    <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="modal-sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="modal-header">
+          <h2 id="settings-modal-title" class="modal-title">Paramètres &amp; Données</h2>
+          <button id="btn-close-settings-modal" type="button" class="btn-icon-close" aria-label="Fermer les paramètres">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <p id="settings-info" class="settings-info"></p>
+
+        <div class="settings-list">
+          <button id="btn-import-csv" type="button" class="settings-btn">
+            <div class="settings-btn-left">
+              <svg class="settings-btn-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <div>
+                <span class="settings-btn-title">Importer un tableau (CSV)</span>
+                <span class="settings-btn-desc">2 colonnes : Désignation, Référence (virgule ou point-virgule)</span>
+              </div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted);" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+
+          <button id="btn-export-csv" type="button" class="settings-btn">
+            <div class="settings-btn-left">
+              <svg class="settings-btn-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <div>
+                <span class="settings-btn-title">Exporter / Sauvegarder (CSV)</span>
+                <span class="settings-btn-desc">Télécharger la liste complète au format Excel UTF-8</span>
+              </div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted);" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+
+          <button id="btn-restore-samples" type="button" class="settings-btn">
+            <div class="settings-btn-left">
+              <svg class="settings-btn-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+              <div>
+                <span class="settings-btn-title">Charger les pièces d'exemple</span>
+                <span class="settings-btn-desc">Réinitialiser avec 8 références Kia &amp; Hyundai</span>
+              </div>
+            </div>
+          </button>
+
+          <div class="settings-divider"></div>
+
+          <button id="btn-clear-all" type="button" class="settings-btn settings-btn-danger">
+            <div class="settings-btn-left">
+              <svg class="settings-btn-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              <div>
+                <span id="clear-all-title" class="settings-btn-title">Vider tout le catalogue</span>
+                <span id="clear-all-desc" class="settings-btn-desc">Supprime toutes les pièces enregistrées sur l'appareil</span>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Ajouter / Modifier une Pièce -->
+    <div id="part-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="part-modal-title">
+      <div class="modal-sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="modal-header">
+          <h2 id="part-modal-title" class="modal-title">Ajouter une pièce</h2>
+          <button id="btn-close-part-modal" type="button" class="btn-icon-close" aria-label="Fermer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <form id="part-form" novalidate>
+          <p id="part-form-error" class="form-error hidden" role="alert"></p>
+
+          <div class="form-group">
+            <label for="input-part-name" class="form-label">Désignation de la pièce</label>
+            <input
+              id="input-part-name"
+              class="form-input"
+              type="text"
+              dir="auto"
+              required
+              placeholder="ex. Plaquettes de frein avant Kia Sportage"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="input-part-ref" class="form-label">Numéro de référence (REF)</label>
+            <input
+              id="input-part-ref"
+              class="form-input mono"
+              type="text"
+              required
+              placeholder="ex. 58101-D7A50"
+            />
+          </div>
+
+          <div class="modal-footer">
+            <button id="btn-delete-part" type="button" class="btn btn-danger hidden">Supprimer</button>
+            <div class="modal-footer-right">
+              <button id="btn-cancel-part" type="button" class="btn btn-ghost">Annuler</button>
+              <button id="btn-save-part" type="submit" class="btn btn-primary">Enregistrer</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Aperçu Import CSV -->
+    <div id="import-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+      <div class="modal-sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="modal-header">
+          <h2 id="import-modal-title" class="modal-title">Importer le tableau CSV</h2>
+          <button id="btn-close-import-modal" type="button" class="btn-icon-close" aria-label="Fermer l'aperçu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <p id="import-summary-text" style="margin: 0; font-size: 0.9375rem; color: var(--text-secondary);"></p>
+
+        <div id="import-preview-wrap" class="preview-table-wrap">
+          <table class="preview-table">
+            <thead>
+              <tr>
+                <th>Désignation</th>
+                <th>Référence (REF)</th>
+              </tr>
+            </thead>
+            <tbody id="import-preview-body"></tbody>
+          </table>
+        </div>
+
+        <div class="import-actions-stack">
+          <button id="btn-import-append" type="button" class="btn btn-primary">Ajouter au catalogue actuel</button>
+          <button id="btn-import-replace" type="button" class="btn btn-secondary">Remplacer tout le catalogue</button>
+          <button id="btn-import-cancel" type="button" class="btn btn-ghost">Annuler</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Guide Installation iOS -->
+    <div id="ios-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ios-modal-title">
+      <div class="modal-sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="modal-header">
+          <h2 id="ios-modal-title" class="modal-title">Installer Gattous Auto</h2>
+          <button id="btn-close-ios-modal" type="button" class="btn-icon-close" aria-label="Fermer le guide">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <p style="margin: 0; font-size: 0.9375rem; color: var(--text-secondary);">
+          Ajoutez Gattous Auto sur votre écran d'accueil pour un accès instantané hors ligne :
+        </p>
+        <ol class="ios-steps">
+          <li>Appuyez sur le bouton <strong>Partager</strong> dans la barre Safari.</li>
+          <li>Faites défiler et touchez <strong>Sur l'écran d'accueil</strong>.</li>
+          <li>Appuyez sur <strong>Ajouter</strong> en haut à droite.</li>
+        </ol>
+        <button id="btn-ios-done" type="button" class="btn btn-primary" style="width: 100%;">Compris</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        /* =========================================================
+           1. ICÔNE SVG INTÉGRÉE, MANIFESTE PWA & SERVICE WORKER
+           ========================================================= */
+        var APP_NAME = 'Gattous Auto';
+        var DB_NAME = 'GattousAutoDB';
+        var DB_VERSION = 1;
+        var STORE_PARTS = 'parts';
+        var LS_PARTS_KEY = 'gattous_auto_parts_v1';
+        var LS_SEEDED_KEY = 'gattous_auto_seeded_v1';
+
+        function buildSvgMarkup(paddingRatio) {
+          var pad = Math.round(512 * (paddingRatio || 0));
+          var inner = 512 - pad * 2;
+          var scale = inner / 512;
+          return (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">' +
+            '<rect width="512" height="512" rx="' + (paddingRatio ? 0 : 108) + '" fill="#0F172A"/>' +
+            '<g transform="translate(' + pad + ',' + pad + ') scale(' + scale + ')">' +
+            '<circle cx="256" cy="256" r="174" fill="none" stroke="#1E293B" stroke-width="44"/>' +
+            '<circle cx="256" cy="256" r="168" fill="none" stroke="#38BDF8" stroke-width="26"/>' +
+            '<circle cx="256" cy="256" r="112" fill="none" stroke="#94A3B8" stroke-width="10" stroke-dasharray="20 18"/>' +
+            '<circle cx="256" cy="256" r="54" fill="#38BDF8"/>' +
+            '<circle cx="256" cy="256" r="22" fill="#0F172A"/>' +
+            '<path d="M256 44v44M256 424v44M44 256h44M424 256h44M106 106l31 31M375 375l31 31M406 106l-31 31M137 375l-31 31" stroke="#38BDF8" stroke-width="22" stroke-linecap="round"/>' +
+            '</g>' +
+            '</svg>'
+          );
+        }
+
+        function renderSvgToPngDataUrl(svgMarkup, size) {
+          return new Promise(function (resolve) {
+            try {
+              var canvas = document.createElement('canvas');
+              canvas.width = size;
+              canvas.height = size;
+              var ctx = canvas.getContext('2d');
+              if (!ctx) return resolve(null);
+
+              var img = new Image();
+              var svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+              var url = URL.createObjectURL(svgBlob);
+
+              img.onload = function () {
+                ctx.drawImage(img, 0, 0, size, size);
+                URL.revokeObjectURL(url);
+                try {
+                  resolve(canvas.toDataURL('image/png'));
+                } catch (_) {
+                  resolve(null);
+                }
+              };
+              img.onerror = function () {
+                URL.revokeObjectURL(url);
+                resolve(null);
+              };
+              img.src = url;
+            } catch (_) {
+              resolve(null);
+            }
+          });
+        }
+
+        function setupPWA() {
+          var anySvg = buildSvgMarkup(0);
+          var maskableSvg = buildSvgMarkup(0.14);
+          var svgDataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(anySvg);
+
+          var faviconEl = document.getElementById('favicon-svg');
+          if (faviconEl) faviconEl.setAttribute('href', svgDataUri);
+
+          Promise.all([
+            renderSvgToPngDataUrl(anySvg, 180),
+            renderSvgToPngDataUrl(anySvg, 192),
+            renderSvgToPngDataUrl(anySvg, 512),
+            renderSvgToPngDataUrl(maskableSvg, 512)
+          ]).then(function (pngs) {
+            if (pngs[0]) {
+              var appleEl = document.getElementById('apple-touch-icon');
+              if (appleEl) appleEl.setAttribute('href', pngs[0]);
+            }
+
+            var icons = [];
+            if (pngs[1]) icons.push({ src: pngs[1], sizes: '192x192', type: 'image/png', purpose: 'any' });
+            if (pngs[2]) icons.push({ src: pngs[2], sizes: '512x512', type: 'image/png', purpose: 'any' });
+            if (pngs[3]) icons.push({ src: pngs[3], sizes: '512x512', type: 'image/png', purpose: 'maskable' });
+            icons.push({ src: svgDataUri, sizes: 'any', type: 'image/svg+xml', purpose: 'any' });
+
+            var pageUrl = window.location.href.split('#')[0];
+            var scopeUrl = pageUrl;
+            try { scopeUrl = new URL('./', pageUrl).href; } catch (_) {}
+
+            var manifestObj = {
+              id: pageUrl,
+              name: APP_NAME,
+              short_name: APP_NAME,
+              description: 'Catalogue hors ligne et recherche rapide de pièces détachées automobiles.',
+              start_url: pageUrl,
+              scope: scopeUrl,
+              display: 'standalone',
+              orientation: 'portrait-primary',
+              background_color: '#0F172A',
+              theme_color: '#0F172A',
+              icons: icons
+            };
+
+            try {
+              var manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+              var manifestUrl = URL.createObjectURL(manifestBlob);
+              var link = document.createElement('link');
+              link.rel = 'manifest';
+              link.href = manifestUrl;
+              document.head.appendChild(link);
+            } catch (_) {}
+          });
+
+          if ('caches' in window && window.location.protocol.indexOf('http') === 0) {
+            try {
+              window.caches.open('gattous-auto-v2').then(function (cache) {
+                var htmlSnapshot = '<!doctype html>\n' + document.documentElement.outerHTML;
+                var resp = new Response(htmlSnapshot, {
+                  headers: { 'Content-Type': 'text/html; charset=utf-8' }
+                });
+                cache.put(window.location.href.split('#')[0], resp).catch(function () {});
+              }).catch(function () {});
+            } catch (_) {}
+          }
+
+          if ('serviceWorker' in navigator && window.location.protocol.indexOf('http') === 0) {
+            try {
+              var swCode = [
+                "const CACHE_NAME = 'gattous-auto-v2';",
+                "const ENTRY_URL = " + JSON.stringify(window.location.href.split('#')[0]) + ";",
+                "self.addEventListener('install', (event) => {",
+                "  self.skipWaiting();",
+                "  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.add(ENTRY_URL).catch(() => {})));",
+                "});",
+                "self.addEventListener('activate', (event) => {",
+                "  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim()));",
+                "});",
+                "self.addEventListener('fetch', (event) => {",
+                "  if (event.request.method !== 'GET') return;",
+                "  event.respondWith(",
+                "    caches.match(event.request).then((cached) => {",
+                "      if (cached) return cached;",
+                "      return fetch(event.request).then((res) => {",
+                "        if (res && res.status === 200) {",
+                "          const copy = res.clone();",
+                "          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)).catch(() => {});",
+                "        }",
+                "        return res;",
+                "      }).catch(() => caches.match(ENTRY_URL));",
+                "    })",
+                "  );",
+                "});"
+              ].join('\n');
+
+              var swBlob = new Blob([swCode], { type: 'application/javascript' });
+              var swUrl = URL.createObjectURL(swBlob);
+              navigator.serviceWorker.register(swUrl).catch(function () {});
+            } catch (_) {}
+          }
+        }
+
+        /* =========================================================
+           2. DONNÉES D'EXEMPLE PRÉCHARGÉES (KIA / HYUNDAI / AUTO)
+           ========================================================= */
+        var SAMPLE_PARTS = [
+          { name: 'Plaquettes de frein avant — Kia Sportage / Hyundai Tucson', ref: '58101-D7A50' },
+          { name: 'Filtre à huile moteur — Kia Rio / Hyundai i20', ref: '26300-35505' },
+          { name: "Bougie d'allumage Iridium — Hyundai i30 / Kia Ceed", ref: '18846-11070' },
+          { name: 'Filtre à air moteur — Hyundai Tucson / Kia Sportage', ref: '28113-D3300' },
+          { name: 'Disque de frein avant ventilé — Kia Picanto / Hyundai i10', ref: '51712-1Y000' },
+          { name: "Kit d'embrayage complet — Hyundai Accent / Kia Rio", ref: '41100-26010' },
+          { name: 'Filtre habitacle charbon actif — Kia & Hyundai', ref: '97133-F2000' },
+          { name: 'Amortisseur avant gauche — Hyundai Elantra / Kia Cerato', ref: '54651-F2000' }
+        ];
+
+        function createId() {
+          if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+          }
+          return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+        }
+
+        /* =========================================================
+           3. STOCKAGE LOCAL PERSISTANT (IndexedDB + localStorage)
+           ========================================================= */
+        var dbPromise = null;
+        var storageMode = 'IndexedDB';
+
+        function openDatabase() {
+          if (dbPromise) return dbPromise;
+          dbPromise = new Promise(function (resolve, reject) {
+            if (!('indexedDB' in window)) {
+              storageMode = 'localStorage';
+              return reject(new Error('IndexedDB indisponible'));
+            }
+            try {
+              var req = window.indexedDB.open(DB_NAME, DB_VERSION);
+              req.onupgradeneeded = function (e) {
+                var db = e.target.result;
+                if (!db.objectStoreNames.contains(STORE_PARTS)) {
+                  var store = db.createObjectStore(STORE_PARTS, { keyPath: 'id' });
+                  store.createIndex('name', 'name', { unique: false });
+                  store.createIndex('ref', 'ref', { unique: false });
+                }
+              };
+              req.onsuccess = function (e) { resolve(e.target.result); };
+              req.onerror = function () {
+                storageMode = 'localStorage';
+                reject(req.error || new Error('Erreur IndexedDB'));
+              };
+            } catch (err) {
+              storageMode = 'localStorage';
+              reject(err);
+            }
+          });
+          return dbPromise;
+        }
+
+        function readFromLocalStorage() {
+          try {
+            var raw = window.localStorage.getItem(LS_PARTS_KEY);
+            if (!raw) return [];
+            var parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch (_) {
+            return [];
+          }
+        }
+
+        function writeToLocalStorage(parts) {
+          try { window.localStorage.setItem(LS_PARTS_KEY, JSON.stringify(parts)); } catch (_) {}
+        }
+
+        function markSeeded() {
+          try { window.localStorage.setItem(LS_SEEDED_KEY, '1'); } catch (_) {}
+        }
+
+        function wasSeeded() {
+          try { return window.localStorage.getItem(LS_SEEDED_KEY) === '1'; } catch (_) { return false; }
+        }
+
+        function loadAllParts() {
+          return openDatabase()
+            .then(function (db) {
+              return new Promise(function (resolve, reject) {
+                var tx = db.transaction(STORE_PARTS, 'readonly');
+                var req = tx.objectStore(STORE_PARTS).getAll();
+                req.onsuccess = function () {
+                  var list = req.result || [];
+                  writeToLocalStorage(list);
+                  resolve(list);
+                };
+                req.onerror = function () { reject(req.error); };
+              });
+            })
+            .catch(function () {
+              storageMode = 'localStorage';
+              return readFromLocalStorage();
+            });
+        }
+
+        function saveAllParts(parts) {
+          writeToLocalStorage(parts);
+          return openDatabase()
+            .then(function (db) {
+              return new Promise(function (resolve, reject) {
+                var tx = db.transaction(STORE_PARTS, 'readwrite');
+                var store = tx.objectStore(STORE_PARTS);
+                store.clear();
+                for (var i = 0; i < parts.length; i++) store.put(parts[i]);
+                tx.oncomplete = function () { resolve(); };
+                tx.onerror = function () { reject(tx.error); };
+              });
+            })
+            .catch(function () { storageMode = 'localStorage'; });
+        }
+
+        function putPartInStore(part) {
+          return openDatabase()
+            .then(function (db) {
+              return new Promise(function (resolve, reject) {
+                var tx = db.transaction(STORE_PARTS, 'readwrite');
+                tx.objectStore(STORE_PARTS).put(part);
+                tx.oncomplete = function () { resolve(); };
+                tx.onerror = function () { reject(tx.error); };
+              });
+            })
+            .catch(function () { storageMode = 'localStorage'; });
+        }
+
+        function deletePartInStore(id) {
+          return openDatabase()
+            .then(function (db) {
+              return new Promise(function (resolve, reject) {
+                var tx = db.transaction(STORE_PARTS, 'readwrite');
+                tx.objectStore(STORE_PARTS).delete(id);
+                tx.oncomplete = function () { resolve(); };
+                tx.onerror = function () { reject(tx.error); };
+              });
+            })
+            .catch(function () { storageMode = 'localStorage'; });
+        }
+
+        /* =========================================================
+           4. RECHERCHE MULTILINGUE (FR / AR / EN) & SURBRILLANCE
+           ========================================================= */
+        function normalizeChar(ch) {
+          var lower = ch.toLowerCase();
+          var nfd = lower.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          if (nfd === '\u0623' || nfd === '\u0625' || nfd === '\u0622') return '\u0627';
+          if (nfd === '\u0629') return '\u0647';
+          if (nfd === '\u0649') return '\u064A';
+          if (/[\u064B-\u065F\u0670\u0640]/.test(nfd)) return '';
+          return nfd;
+        }
+
+        function normalizeText(str) {
+          var out = '';
+          for (var i = 0; i < str.length; i++) out += normalizeChar(str[i]);
+          return out;
+        }
+
+        function buildNormalizedMap(original) {
+          var norm = '';
+          var indexMap = [];
+          for (var i = 0; i < original.length; i++) {
+            var mapped = normalizeChar(original[i]);
+            for (var j = 0; j < mapped.length; j++) {
+              norm += mapped[j];
+              indexMap.push(i);
+            }
+          }
+          return { norm: norm, indexMap: indexMap };
+        }
+
+        function escapeHtml(str) {
+          return str
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function highlightMatches(original, tokens) {
+          if (!tokens || tokens.length === 0) return escapeHtml(original);
+          var mapData = buildNormalizedMap(original);
+          var norm = mapData.norm;
+          var indexMap = mapData.indexMap;
+          var ranges = [];
+
+          for (var t = 0; t < tokens.length; t++) {
+            var token = tokens[t];
+            if (!token) continue;
+            var startAt = 0;
+            while (startAt < norm.length) {
+              var found = norm.indexOf(token, startAt);
+              if (found === -1) break;
+              ranges.push([indexMap[found], indexMap[found + token.length - 1] + 1]);
+              startAt = found + token.length;
+            }
+          }
+
+          if (ranges.length === 0) return escapeHtml(original);
+
+          ranges.sort(function (a, b) { return a[0] - b[0]; });
+          var merged = [ranges[0]];
+          for (var i = 1; i < ranges.length; i++) {
+            var prev = merged[merged.length - 1];
+            var curr = ranges[i];
+            if (curr[0] <= prev[1]) prev[1] = Math.max(prev[1], curr[1]);
+            else merged.push(curr);
+          }
+
+          var html = '';
+          var cursor = 0;
+          for (var m = 0; m < merged.length; m++) {
+            var r = merged[m];
+            if (r[0] > cursor) html += escapeHtml(original.slice(cursor, r[0]));
+            html += '<mark class="hl">' + escapeHtml(original.slice(r[0], r[1])) + '</mark>';
+            cursor = r[1];
+          }
+          if (cursor < original.length) html += escapeHtml(original.slice(cursor));
+          return html;
+        }
+
+        /* =========================================================
+           5. IMPORT / EXPORT CSV (UTF-8 BOM, ; / , / TAB)
+           ========================================================= */
+        function detectDelimiter(text) {
+          var lines = text.split(/\r\n|\n|\r/).slice(0, 8);
+          var counts = { ',': 0, ';': 0, '\t': 0 };
+          for (var i = 0; i < lines.length; i++) {
+            var line = lines[i];
+            if (!line.trim()) continue;
+            var inQuotes = false;
+            for (var j = 0; j < line.length; j++) {
+              var ch = line[j];
+              if (ch === '"') inQuotes = !inQuotes;
+              else if (!inQuotes && counts.hasOwnProperty(ch)) counts[ch]++;
+            }
+          }
+          if (counts[';'] > counts[','] && counts[';'] >= counts['\t']) return ';';
+          if (counts['\t'] > counts[','] && counts['\t'] > counts[';']) return '\t';
+          return ',';
+        }
+
+        function parseCsvRows(text, delimiter) {
+          var rows = [];
+          var row = [];
+          var cell = '';
+          var inQuotes = false;
+
+          for (var i = 0; i < text.length; i++) {
+            var ch = text[i];
+            var next = text[i + 1];
+
+            if (inQuotes) {
+              if (ch === '"' && next === '"') { cell += '"'; i++; }
+              else if (ch === '"') inQuotes = false;
+              else cell += ch;
+            } else {
+              if (ch === '"') inQuotes = true;
+              else if (ch === delimiter) { row.push(cell); cell = ''; }
+              else if (ch === '\r' && next === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; }
+              else if (ch === '\n' || ch === '\r') { row.push(cell); rows.push(row); row = []; cell = ''; }
+              else cell += ch;
+            }
+          }
+          if (cell.length > 0 || row.length > 0) {
+            row.push(cell);
+            rows.push(row);
+          }
+          return rows;
+        }
+
+        function isLikelyHeaderRow(col1, col2) {
+          var a = normalizeText(col1).trim();
+          var b = normalizeText(col2).trim();
+          var headerNameWords = ['part', 'part name', 'name', 'nom', 'designation', 'piece', 'pieces', 'article', 'description', 'القطعة', 'اسم القطعة', 'الاسم'];
+          var headerRefWords = ['ref', 'reference', 'ref number', 'code', 'oem', 'sku', 'id', 'المرجع', 'رقم المرجع', 'الكود'];
+          var matchA = headerNameWords.indexOf(a) !== -1 || a.indexOf('part name') !== -1 || a.indexOf('designation') !== -1;
+          var matchB = headerRefWords.indexOf(b) !== -1 || b.indexOf('reference') !== -1 || b.indexOf('ref') === 0;
+          return matchA && matchB;
+        }
+
+        function parseCsvToParts(rawText) {
+          var cleanText = rawText.replace(/^\uFEFF/, '');
+          var delimiter = detectDelimiter(cleanText);
+          var rawRows = parseCsvRows(cleanText, delimiter);
+          var parsed = [];
+          var skipped = 0;
+
+          for (var i = 0; i < rawRows.length; i++) {
+            var cols = rawRows[i];
+            if (!cols || cols.length === 0) continue;
+            var name = (cols[0] || '').trim();
+            var ref = (cols[1] || '').trim();
+            if (!name && !ref) continue;
+            if (i === 0 && isLikelyHeaderRow(name, ref)) continue;
+            if (!name || !ref) { skipped++; continue; }
+            parsed.push({ name: name, ref: ref });
+          }
+
+          return { delimiter: delimiter, parts: parsed, skipped: skipped };
+        }
+
+        function escapeCsvField(val) {
+          var str = String(val == null ? '' : val);
+          if (/[",\r\n;]/.test(str)) return '"' + str.replace(/"/g, '""') + '"';
+          return str;
+        }
+
+        function exportPartsToCsv(parts) {
+          var lines = ['Désignation,Référence (REF)'];
+          for (var i = 0; i < parts.length; i++) {
+            lines.push(escapeCsvField(parts[i].name) + ',' + escapeCsvField(parts[i].ref));
+          }
+          var csvContent = '\uFEFF' + lines.join('\r\n');
+          var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          var dateStr = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = 'gattous-auto-pieces-' + dateStr + '.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        }
+
+        /* =========================================================
+           6. ÉTAT DE L'APPLICATION & ÉLÉMENTS DOM
+           ========================================================= */
+        var state = {
+          parts: [],
+          query: '',
+          editingId: null,
+          confirmDelete: false,
+          confirmClearAll: false,
+          pendingImport: null,
+          copiedId: null,
+          copyTimer: null,
+          toastTimer: null
+        };
+
+        var el = {
+          offlineBanner: document.getElementById('offline-banner'),
+          btnInstall: document.getElementById('btn-install'),
+          btnAddPart: document.getElementById('btn-add-part'),
+          btnSettings: document.getElementById('btn-settings'),
+          searchInput: document.getElementById('search-input'),
+          btnClearSearch: document.getElementById('btn-clear-search'),
+          metaSummary: document.getElementById('meta-summary'),
+          partsGrid: document.getElementById('parts-grid'),
+          emptyState: document.getElementById('empty-state'),
+          csvFileInput: document.getElementById('csv-file-input'),
+          settingsModal: document.getElementById('settings-modal'),
+          settingsInfo: document.getElementById('settings-info'),
+          btnCloseSettingsModal: document.getElementById('btn-close-settings-modal'),
+          btnImportCsv: document.getElementById('btn-import-csv'),
+          btnExportCsv: document.getElementById('btn-export-csv'),
+          btnRestoreSamples: document.getElementById('btn-restore-samples'),
+          btnClearAll: document.getElementById('btn-clear-all'),
+          clearAllTitle: document.getElementById('clear-all-title'),
+          clearAllDesc: document.getElementById('clear-all-desc'),
+          partModal: document.getElementById('part-modal'),
+          partModalTitle: document.getElementById('part-modal-title'),
+          partForm: document.getElementById('part-form'),
+          partFormError: document.getElementById('part-form-error'),
+          inputPartName: document.getElementById('input-part-name'),
+          inputPartRef: document.getElementById('input-part-ref'),
+          btnDeletePart: document.getElementById('btn-delete-part'),
+          btnCancelPart: document.getElementById('btn-cancel-part'),
+          btnClosePartModal: document.getElementById('btn-close-part-modal'),
+          importModal: document.getElementById('import-modal'),
+          importSummaryText: document.getElementById('import-summary-text'),
+          importPreviewBody: document.getElementById('import-preview-body'),
+          btnImportAppend: document.getElementById('btn-import-append'),
+          btnImportReplace: document.getElementById('btn-import-replace'),
+          btnImportCancel: document.getElementById('btn-import-cancel'),
+          btnCloseImportModal: document.getElementById('btn-close-import-modal'),
+          iosModal: document.getElementById('ios-modal'),
+          btnCloseIosModal: document.getElementById('btn-close-ios-modal'),
+          btnIosDone: document.getElementById('btn-ios-done'),
+          toast: document.getElementById('toast')
+        };
+
+        function showToast(msg) {
+          if (state.toastTimer) clearTimeout(state.toastTimer);
+          el.toast.textContent = msg;
+          el.toast.classList.add('show');
+          state.toastTimer = setTimeout(function () {
+            el.toast.classList.remove('show');
+          }, 2400);
+        }
+
+        function copyTextToClipboard(text) {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+          }
+          return Promise.resolve(legacyCopy(text));
+        }
+
+        function legacyCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (_) {}
+          document.body.removeChild(ta);
+        }
+
+        /* =========================================================
+           7. FILTRAGE & RENDU DE L'INTERFACE
+           ========================================================= */
+        function getSearchTokens(query) {
+          var norm = normalizeText(query).trim();
+          if (!norm) return [];
+          return norm.split(/\s+/).filter(Boolean);
+        }
+
+        function filterParts(parts, query) {
+          var tokens = getSearchTokens(query);
+          if (tokens.length === 0) return parts;
+          return parts.filter(function (part) {
+            var combined = normalizeText(part.name) + ' ' + normalizeText(part.ref);
+            for (var i = 0; i < tokens.length; i++) {
+              if (combined.indexOf(tokens[i]) === -1) return false;
+            }
+            return true;
+          });
+        }
+
+        function render() {
+          var query = state.query;
+          var tokens = getSearchTokens(query);
+          var filtered = filterParts(state.parts, query);
+
+          el.btnClearSearch.classList.toggle('hidden', query.length === 0);
+
+          var total = state.parts.length;
+          var pieceWord = total <= 1 ? 'pièce' : 'pièces';
+          if (tokens.length > 0) {
+            el.metaSummary.innerHTML =
+              '<span class="meta-strong">' + filtered.length + '</span> sur ' + total + ' ' + pieceWord +
+              ' <span class="meta-sep" aria-hidden="true">·</span> ' +
+              '<span>Stockage local (' + escapeHtml(storageMode) + ')</span>';
+          } else {
+            el.metaSummary.innerHTML =
+              '<span class="meta-strong">' + total + ' ' + pieceWord + '</span>' +
+              ' <span class="meta-sep" aria-hidden="true">·</span> ' +
+              '<span>Stockage local (' + escapeHtml(storageMode) + ')</span>';
+          }
+
+          if (filtered.length === 0) {
+            el.partsGrid.innerHTML = '';
+            el.partsGrid.classList.add('hidden');
+            el.emptyState.classList.remove('hidden');
+
+            if (state.parts.length === 0) {
+              el.emptyState.innerHTML =
+                '<svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>' +
+                '</svg>' +
+                '<h2 class="empty-title">Aucune pièce enregistrée</h2>' +
+                '<p class="empty-desc">Ajoutez une pièce manuellement, importez un fichier CSV via les paramètres (⚙) ou chargez les exemples.</p>' +
+                '<div class="empty-actions">' +
+                '<button id="empty-add-btn" type="button" class="btn btn-primary">+ Ajouter une pièce</button>' +
+                '<button id="empty-sample-btn" type="button" class="btn btn-secondary">Charger les exemples</button>' +
+                '</div>';
+
+              document.getElementById('empty-add-btn').addEventListener('click', function () {
+                openPartModal(null);
+              });
+              document.getElementById('empty-sample-btn').addEventListener('click', loadSampleCatalog);
+            } else {
+              el.emptyState.innerHTML =
+                '<svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<circle cx="11" cy="11" r="8"></circle>' +
+                '<line x1="21" y1="21" x2="16.65" y2="16.65"></line>' +
+                '</svg>' +
+                '<h2 class="empty-title">Aucun résultat trouvé</h2>' +
+                '<p class="empty-desc">Aucune pièce ou référence ne correspond à « ' + escapeHtml(query.trim()) + ' ».</p>' +
+                '<div class="empty-actions">' +
+                '<button id="empty-clear-btn" type="button" class="btn btn-secondary">Effacer la recherche</button>' +
+                '<button id="empty-create-btn" type="button" class="btn btn-primary">+ Ajouter cette pièce</button>' +
+                '</div>';
+
+              document.getElementById('empty-clear-btn').addEventListener('click', function () {
+                state.query = '';
+                el.searchInput.value = '';
+                el.searchInput.focus();
+                render();
+              });
+              document.getElementById('empty-create-btn').addEventListener('click', function () {
+                openPartModal(null, query.trim());
+              });
+            }
+            return;
+          }
+
+          el.emptyState.classList.add('hidden');
+          el.partsGrid.classList.remove('hidden');
+
+          var html = '';
+          for (var i = 0; i < filtered.length; i++) {
+            var part = filtered[i];
+            var isCopied = state.copiedId === part.id;
+            var highlightedName = highlightMatches(part.name, tokens);
+            var highlightedRef = highlightMatches(part.ref, tokens);
+
+            html +=
+              '<article class="part-card" data-id="' + escapeHtml(part.id) + '">' +
+                '<div class="part-body">' +
+                  '<h2 class="part-name" dir="auto">' + highlightedName + '</h2>' +
+                  '<div class="part-ref-row">' +
+                    '<span class="part-ref-label">REF</span>' +
+                    '<span class="part-ref-code">' + highlightedRef + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="part-actions">' +
+                  '<button type="button" class="btn-copy' + (isCopied ? ' copied' : '') + '" data-action="copy" data-id="' + escapeHtml(part.id) + '" aria-label="Copier la référence ' + escapeHtml(part.ref) + '">' +
+                    (isCopied
+                      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Copié !</span>'
+                      : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>Copier REF</span>') +
+                  '</button>' +
+                  '<button type="button" class="btn-edit" data-action="edit" data-id="' + escapeHtml(part.id) + '" aria-label="Modifier ' + escapeHtml(part.name) + '">' +
+                    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>' +
+                    '<span>Modifier</span>' +
+                  '</button>' +
+                '</div>' +
+              '</article>';
+          }
+
+          el.partsGrid.innerHTML = html;
+        }
+
+        /* =========================================================
+           8. MODALES : PARAMÈTRES, AJOUT/MODIF, IMPORT CSV
+           ========================================================= */
+        function openSettingsModal() {
+          state.confirmClearAll = false;
+          el.clearAllTitle.textContent = 'Vider tout le catalogue';
+          el.clearAllDesc.textContent = "Supprime toutes les pièces enregistrées sur l'appareil";
+          var count = state.parts.length;
+          var label = count <= 1 ? 'pièce enregistrée' : 'pièces enregistrées';
+          el.settingsInfo.textContent = count + ' ' + label + ' · Base locale (' + storageMode + ')';
+          el.settingsModal.classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+          el.settingsModal.classList.add('hidden');
+          state.confirmClearAll = false;
+        }
+
+        function openPartModal(partId, prefillName) {
+          state.editingId = partId;
+          state.confirmDelete = false;
+          el.partFormError.classList.add('hidden');
+          el.partFormError.textContent = '';
+
+          if (partId) {
+            var found = state.parts.find(function (p) { return p.id === partId; });
+            if (!found) return;
+            el.partModalTitle.textContent = 'Modifier la pièce';
+            el.inputPartName.value = found.name;
+            el.inputPartRef.value = found.ref;
+            el.btnDeletePart.classList.remove('hidden');
+            el.btnDeletePart.textContent = 'Supprimer';
+          } else {
+            el.partModalTitle.textContent = 'Ajouter une pièce';
+            el.inputPartName.value = prefillName || '';
+            el.inputPartRef.value = '';
+            el.btnDeletePart.classList.add('hidden');
+          }
+
+          el.partModal.classList.remove('hidden');
+          setTimeout(function () { el.inputPartName.focus(); }, 50);
+        }
+
+        function closePartModal() {
+          el.partModal.classList.add('hidden');
+          state.editingId = null;
+          state.confirmDelete = false;
+        }
+
+        function handlePartFormSubmit(e) {
+          e.preventDefault();
+          var name = el.inputPartName.value.trim();
+          var ref = el.inputPartRef.value.trim();
+
+          if (!name || !ref) {
+            el.partFormError.textContent = 'Veuillez saisir la désignation et le numéro de référence (REF).';
+            el.partFormError.classList.remove('hidden');
+            if (!name) el.inputPartName.focus();
+            else el.inputPartRef.focus();
+            return;
+          }
+
+          var now = Date.now();
+          if (state.editingId) {
+            var idx = state.parts.findIndex(function (p) { return p.id === state.editingId; });
+            if (idx !== -1) {
+              var updated = { id: state.editingId, name: name, ref: ref, updatedAt: now };
+              state.parts[idx] = updated;
+              writeToLocalStorage(state.parts);
+              putPartInStore(updated);
+              showToast('Pièce mise à jour');
+            }
+          } else {
+            var created = { id: createId(), name: name, ref: ref, updatedAt: now };
+            state.parts.unshift(created);
+            writeToLocalStorage(state.parts);
+            putPartInStore(created);
+            showToast('Pièce ajoutée');
+          }
+
+          closePartModal();
+          render();
+        }
+
+        function handleDeletePart() {
+          if (!state.editingId) return;
+          if (!state.confirmDelete) {
+            state.confirmDelete = true;
+            el.btnDeletePart.textContent = 'Confirmer ?';
+            return;
+          }
+
+          var targetId = state.editingId;
+          state.parts = state.parts.filter(function (p) { return p.id !== targetId; });
+          writeToLocalStorage(state.parts);
+          deletePartInStore(targetId);
+          closePartModal();
+          render();
+          showToast('Pièce supprimée');
+        }
+
+        function openImportModal(fileName, result) {
+          state.pendingImport = result.parts;
+          var delimLabel = result.delimiter === ';' ? 'point-virgule (;)' : result.delimiter === '\t' ? 'tabulation' : 'virgule (,)';
+          var skippedNote = result.skipped > 0 ? ' (' + result.skipped + ' lignes incomplètes ignorées)' : '';
+
+          el.importSummaryText.textContent =
+            result.parts.length + ' pièces détectées dans « ' + fileName + ' » (séparateur ' + delimLabel + ')' + skippedNote + '.';
+
+          var previewHtml = '';
+          var limit = Math.min(4, result.parts.length);
+          for (var i = 0; i < limit; i++) {
+            previewHtml +=
+              '<tr>' +
+              '<td dir="auto">' + escapeHtml(result.parts[i].name) + '</td>' +
+              '<td class="mono">' + escapeHtml(result.parts[i].ref) + '</td>' +
+              '</tr>';
+          }
+          if (result.parts.length > 4) {
+            previewHtml +=
+              '<tr><td colspan="2" style="color: var(--text-muted); text-align: center;">+ ' +
+              (result.parts.length - 4) + ' autres lignes</td></tr>';
+          }
+          el.importPreviewBody.innerHTML = previewHtml;
+          el.importModal.classList.remove('hidden');
+        }
+
+        function closeImportModal() {
+          el.importModal.classList.add('hidden');
+          state.pendingImport = null;
+          el.csvFileInput.value = '';
+        }
+
+        function applyImport(mode) {
+          if (!state.pendingImport || state.pendingImport.length === 0) return;
+          var now = Date.now();
+          var incoming = state.pendingImport.map(function (item, idx) {
+            return { id: createId(), name: item.name, ref: item.ref, updatedAt: now - idx };
+          });
+
+          if (mode === 'replace') {
+            state.parts = incoming;
+            showToast('Catalogue remplacé (' + incoming.length + ' pièces)');
+          } else {
+            state.parts = incoming.concat(state.parts);
+            showToast(incoming.length + ' pièces ajoutées au catalogue');
+          }
+
+          markSeeded();
+          saveAllParts(state.parts);
+          closeImportModal();
+          render();
+        }
+
+        function loadSampleCatalog() {
+          var now = Date.now();
+          state.parts = SAMPLE_PARTS.map(function (item, idx) {
+            return { id: createId(), name: item.name, ref: item.ref, updatedAt: now - idx };
+          });
+          markSeeded();
+          saveAllParts(state.parts);
+          closeSettingsModal();
+          render();
+          showToast('8 pièces d\'exemple chargées');
+        }
+
+        /* =========================================================
+           9. INSTALLATION PWA & ÉTAT DE CONNEXION
+           ========================================================= */
+        var deferredInstallPrompt = null;
+
+        function initInstallPrompt() {
+          var isStandalone =
+            window.matchMedia('(display-mode: standalone)').matches ||
+            window.navigator.standalone === true;
+          if (isStandalone) return;
+
+          var ua = window.navigator.userAgent.toLowerCase();
+          var isIOS = /iphone|ipad|ipod/.test(ua);
+          if (isIOS) el.btnInstall.classList.remove('hidden');
+
+          window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            el.btnInstall.classList.remove('hidden');
+          });
+
+          window.addEventListener('appinstalled', function () {
+            deferredInstallPrompt = null;
+            el.btnInstall.classList.add('hidden');
+            showToast('Gattous Auto installé');
+          });
+
+          el.btnInstall.addEventListener('click', function () {
+            if (deferredInstallPrompt) {
+              deferredInstallPrompt.prompt();
+              deferredInstallPrompt.userChoice.then(function (choice) {
+                if (choice && choice.outcome === 'accepted') el.btnInstall.classList.add('hidden');
+                deferredInstallPrompt = null;
+              });
+            } else if (isIOS) {
+              el.iosModal.classList.remove('hidden');
+            }
+          });
+        }
+
+        function updateConnectivityBanner() {
+          var isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+          el.offlineBanner.classList.toggle('hidden', !isOffline);
+        }
+
+        /* =========================================================
+           10. ÉVÉNEMENTS & INITIALISATION
+           ========================================================= */
+        function bindEvents() {
+          el.searchInput.addEventListener('input', function (e) {
+            state.query = e.target.value;
+            render();
+          });
+
+          el.btnClearSearch.addEventListener('click', function () {
+            state.query = '';
+            el.searchInput.value = '';
+            el.searchInput.focus();
+            render();
+          });
+
+          el.partsGrid.addEventListener('click', function (e) {
+            var btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            var action = btn.getAttribute('data-action');
+            var id = btn.getAttribute('data-id');
+            if (!id) return;
+
+            if (action === 'copy') {
+              var part = state.parts.find(function (p) { return p.id === id; });
+              if (!part) return;
+              copyTextToClipboard(part.ref).then(function () {
+                if (state.copyTimer) clearTimeout(state.copyTimer);
+                state.copiedId = id;
+                render();
+                showToast('Référence copiée : ' + part.ref);
+                state.copyTimer = setTimeout(function () {
+                  state.copiedId = null;
+                  render();
+                }, 1500);
+              });
+            } else if (action === 'edit') {
+              openPartModal(id);
+            }
+          });
+
+          el.btnAddPart.addEventListener('click', function () { openPartModal(null); });
+          el.btnSettings.addEventListener('click', openSettingsModal);
+          el.btnCloseSettingsModal.addEventListener('click', closeSettingsModal);
+          el.settingsModal.addEventListener('click', function (e) {
+            if (e.target === el.settingsModal) closeSettingsModal();
+          });
+
+          el.partForm.addEventListener('submit', handlePartFormSubmit);
+          el.btnDeletePart.addEventListener('click', handleDeletePart);
+          el.btnCancelPart.addEventListener('click', closePartModal);
+          el.btnClosePartModal.addEventListener('click', closePartModal);
+          el.partModal.addEventListener('click', function (e) {
+            if (e.target === el.partModal) closePartModal();
+          });
+
+          el.btnImportCsv.addEventListener('click', function () {
+            closeSettingsModal();
+            el.csvFileInput.click();
+          });
+
+          el.csvFileInput.addEventListener('change', function (e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function (evt) {
+              var result = parseCsvToParts(String(evt.target.result || ''));
+              if (result.parts.length === 0) {
+                showToast('Aucune ligne valide (2 colonnes) trouvée dans le CSV');
+                el.csvFileInput.value = '';
+                return;
+              }
+              openImportModal(file.name, result);
+            };
+            reader.onerror = function () {
+              showToast('Impossible de lire le fichier sélectionné');
+              el.csvFileInput.value = '';
+            };
+            reader.readAsText(file, 'UTF-8');
+          });
+
+          el.btnExportCsv.addEventListener('click', function () {
+            if (state.parts.length === 0) {
+              showToast('Aucune pièce à exporter');
+              return;
+            }
+            exportPartsToCsv(state.parts);
+            closeSettingsModal();
+            showToast(state.parts.length + ' pièces exportées en CSV');
+          });
+
+          el.btnRestoreSamples.addEventListener('click', loadSampleCatalog);
+
+          el.btnClearAll.addEventListener('click', function () {
+            if (state.parts.length === 0) {
+              showToast('Le catalogue est déjà vide');
+              return;
+            }
+            if (!state.confirmClearAll) {
+              state.confirmClearAll = true;
+              el.clearAllTitle.textContent = 'Confirmer la suppression totale ?';
+              el.clearAllDesc.textContent = 'Appuyez à nouveau pour effacer les ' + state.parts.length + ' pièces';
+              return;
+            }
+            state.parts = [];
+            markSeeded();
+            saveAllParts([]);
+            closeSettingsModal();
+            render();
+            showToast('Catalogue vidé');
+          });
+
+          el.btnImportAppend.addEventListener('click', function () { applyImport('append'); });
+          el.btnImportReplace.addEventListener('click', function () { applyImport('replace'); });
+          el.btnImportCancel.addEventListener('click', closeImportModal);
+          el.btnCloseImportModal.addEventListener('click', closeImportModal);
+          el.importModal.addEventListener('click', function (e) {
+            if (e.target === el.importModal) closeImportModal();
+          });
+
+          el.btnCloseIosModal.addEventListener('click', function () { el.iosModal.classList.add('hidden'); });
+          el.btnIosDone.addEventListener('click', function () { el.iosModal.classList.add('hidden'); });
+          el.iosModal.addEventListener('click', function (e) {
+            if (e.target === el.iosModal) el.iosModal.classList.add('hidden');
+          });
+
+          document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+              if (!el.settingsModal.classList.contains('hidden')) closeSettingsModal();
+              if (!el.partModal.classList.contains('hidden')) closePartModal();
+              if (!el.importModal.classList.contains('hidden')) closeImportModal();
+              if (!el.iosModal.classList.contains('hidden')) el.iosModal.classList.add('hidden');
+            }
+          });
+
+          window.addEventListener('online', updateConnectivityBanner);
+          window.addEventListener('offline', updateConnectivityBanner);
+        }
+
+        function init() {
+          setupPWA();
+          initInstallPrompt();
+          updateConnectivityBanner();
+          bindEvents();
+
+          loadAllParts().then(function (loaded) {
+            if (loaded.length === 0 && !wasSeeded()) {
+              var now = Date.now();
+              state.parts = SAMPLE_PARTS.map(function (item, idx) {
+                return { id: createId(), name: item.name, ref: item.ref, updatedAt: now - idx };
+              });
+              markSeeded();
+              saveAllParts(state.parts);
+            } else {
+              state.parts = loaded.sort(function (a, b) {
+                return (b.updatedAt || 0) - (a.updatedAt || 0);
+              });
+            }
+            render();
+          });
+        }
+
+        init();
+      })();
+    </script>
+  </body>
+</html>

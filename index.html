@@ -520,6 +520,14 @@
         word-break: break-word;
       }
 
+      .part-notes {
+        margin-top: 6px;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        line-height: 1.35;
+        word-break: break-word;
+      }
+
       .part-ref-row {
         display: flex;
         align-items: baseline;
@@ -1132,7 +1140,7 @@
     </main>
 
     <!-- Hidden CSV Input -->
-    <input id="csv-file-input" type="file" accept=".csv,text/csv,text/plain,.txt" class="sr-only" />
+    <input id="csv-file-input" type="file" accept=".csv,.txt,.xlsx,.xls,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="sr-only" />
 
     <!-- Modal Paramètres & Gestion des Données -->
     <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
@@ -1159,8 +1167,8 @@
                 <line x1="12" y1="3" x2="12" y2="15"></line>
               </svg>
               <div>
-                <span class="settings-btn-title">Importer un tableau (CSV)</span>
-                <span class="settings-btn-desc">2 colonnes : Désignation, Référence (virgule ou point-virgule)</span>
+                <span class="settings-btn-title">Importer un tableau (Excel / CSV)</span>
+                <span class="settings-btn-desc">Excel (.xlsx, .xls) ou CSV : Désignation, Référence, Modèle/Notes</span>
               </div>
             </div>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted);" aria-hidden="true">
@@ -1253,6 +1261,17 @@
               type="text"
               required
               placeholder="ex. 58101-D7A50"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="input-part-notes" class="form-label">Modèle / Équivalent / Notes (optionnel)</label>
+            <input
+              id="input-part-notes"
+              class="form-input"
+              type="text"
+              dir="auto"
+              placeholder="ex. Kia Picanto / Hyundai i10 · REF OEM: 58101-..."
             />
           </div>
 
@@ -1586,11 +1605,53 @@
           return nfd;
         }
 
+        function normalizeArabicChar(ch) {
+          if (ch === 'أ' || ch === 'إ' || ch === 'آ') return 'ا';
+          if (ch === 'ة') return 'ه';
+          if (ch === 'ى') return 'ي';
+          return ch;
+        }
+
         function normalizeText(str) {
           var out = '';
-          for (var i = 0; i < str.length; i++) out += normalizeChar(str[i]);
+          for (var i = 0; i < str.length; i++) out += normalizeArabicChar(normalizeChar(str[i]));
           return out;
         }
+
+        function normalizeRef(str) {
+          return normalizeText(String(str || '')).replace(/[\s\-_./\\]/g, '');
+        }
+
+        function levenshtein(a, b) {
+          var alen = a.length, blen = b.length;
+          if (Math.abs(alen - blen) > 2) return 99;
+          var prev = [];
+          for (var j = 0; j <= blen; j++) prev[j] = j;
+          for (var i = 1; i <= alen; i++) {
+            var curr = [i];
+            for (var j2 = 1; j2 <= blen; j2++) {
+              var cost = a[i - 1] === b[j2 - 1] ? 0 : 1;
+              curr[j2] = Math.min(prev[j2] + 1, curr[j2 - 1] + 1, prev[j2 - 1] + cost);
+            }
+            prev = curr;
+          }
+          return prev[blen];
+        }
+
+        function tokenMatchesPart(token, combinedNorm, refCompact, words) {
+          if (combinedNorm.indexOf(token) !== -1) return true;
+          var tokenCompact = token.replace(/[\s\-_./\\]/g, '');
+          if (tokenCompact.length >= 3 && refCompact.indexOf(tokenCompact) !== -1) return true;
+          if (token.length >= 4) {
+            var maxDist = token.length >= 7 ? 2 : 1;
+            for (var w = 0; w < words.length; w++) {
+              if (words[w].length >= 3 && levenshtein(token, words[w]) <= maxDist) return true;
+            }
+          }
+          return false;
+        }
+
+//
 
         function buildNormalizedMap(original) {
           var norm = '';
@@ -1716,25 +1777,30 @@
           return matchA && matchB;
         }
 
-        function parseCsvToParts(rawText) {
-          var cleanText = rawText.replace(/^\uFEFF/, '');
-          var delimiter = detectDelimiter(cleanText);
-          var rawRows = parseCsvRows(cleanText, delimiter);
+        function parseRowsToParts(rawRows, delimiterLabel) {
           var parsed = [];
           var skipped = 0;
 
           for (var i = 0; i < rawRows.length; i++) {
             var cols = rawRows[i];
             if (!cols || cols.length === 0) continue;
-            var name = (cols[0] || '').trim();
-            var ref = (cols[1] || '').trim();
+            var name = String(cols[0] || '').trim();
+            var ref = String(cols[1] || '').trim();
+            var notes = String(cols[2] || '').trim();
             if (!name && !ref) continue;
             if (i === 0 && isLikelyHeaderRow(name, ref)) continue;
             if (!name || !ref) { skipped++; continue; }
-            parsed.push({ name: name, ref: ref });
+            parsed.push({ name: name, ref: ref, notes: notes });
           }
 
-          return { delimiter: delimiter, parts: parsed, skipped: skipped };
+          return { delimiter: delimiterLabel || ',', parts: parsed, skipped: skipped };
+        }
+
+        function parseCsvToParts(rawText) {
+          var cleanText = rawText.replace(/^\uFEFF/, '');
+          var delimiter = detectDelimiter(cleanText);
+          var rawRows = parseCsvRows(cleanText, delimiter);
+          return parseRowsToParts(rawRows, delimiter);
         }
 
         function escapeCsvField(val) {
@@ -1744,9 +1810,9 @@
         }
 
         function exportPartsToCsv(parts) {
-          var lines = ['Désignation,Référence (REF)'];
+          var lines = ['Désignation,Référence (REF),Modèle / Notes'];
           for (var i = 0; i < parts.length; i++) {
-            lines.push(escapeCsvField(parts[i].name) + ',' + escapeCsvField(parts[i].ref));
+            lines.push(escapeCsvField(parts[i].name) + ',' + escapeCsvField(parts[i].ref) + ',' + escapeCsvField(parts[i].notes || ''));
           }
           var csvContent = '\uFEFF' + lines.join('\r\n');
           var dateStr = new Date().toISOString().slice(0, 10);
@@ -1811,6 +1877,7 @@
           partFormError: document.getElementById('part-form-error'),
           inputPartName: document.getElementById('input-part-name'),
           inputPartRef: document.getElementById('input-part-ref'),
+          inputPartNotes: document.getElementById('input-part-notes'),
           btnDeletePart: document.getElementById('btn-delete-part'),
           btnCancelPart: document.getElementById('btn-cancel-part'),
           btnClosePartModal: document.getElementById('btn-close-part-modal'),
@@ -1868,9 +1935,11 @@
           var tokens = getSearchTokens(query);
           if (tokens.length === 0) return parts;
           return parts.filter(function (part) {
-            var combined = normalizeText(part.name) + ' ' + normalizeText(part.ref);
+            var combined = normalizeText(part.name) + ' ' + normalizeText(part.ref) + ' ' + normalizeText(part.notes || '');
+            var refCompact = normalizeRef(part.ref) + ' ' + normalizeRef(part.notes || '');
+            var words = combined.split(/[\s\-_./\\]+/).filter(Boolean);
             for (var i = 0; i < tokens.length; i++) {
-              if (combined.indexOf(tokens[i]) === -1) return false;
+              if (!tokenMatchesPart(tokens[i], combined, refCompact, words)) return false;
             }
             return true;
           });
@@ -1958,6 +2027,7 @@
               '<article class="part-card" data-id="' + escapeHtml(part.id) + '">' +
                 '<div class="part-body">' +
                   '<h2 class="part-name" dir="auto">' + highlightedName + '</h2>' +
+                  (part.notes ? '<div class="part-notes" dir="auto">' + highlightMatches(part.notes, tokens) + '</div>' : '') +
                   '<div class="part-ref-row">' +
                     '<span class="part-ref-label">REF</span>' +
                     '<span class="part-ref-code">' + highlightedRef + '</span>' +
@@ -2010,12 +2080,14 @@
             el.partModalTitle.textContent = 'Modifier la pièce';
             el.inputPartName.value = found.name;
             el.inputPartRef.value = found.ref;
+            el.inputPartNotes.value = found.notes || '';
             el.btnDeletePart.classList.remove('hidden');
             el.btnDeletePart.textContent = 'Supprimer';
           } else {
             el.partModalTitle.textContent = 'Ajouter une pièce';
             el.inputPartName.value = prefillName || '';
             el.inputPartRef.value = '';
+            el.inputPartNotes.value = '';
             el.btnDeletePart.classList.add('hidden');
           }
 
@@ -2033,6 +2105,7 @@
           e.preventDefault();
           var name = el.inputPartName.value.trim();
           var ref = el.inputPartRef.value.trim();
+          var notes = el.inputPartNotes.value.trim();
 
           if (!name || !ref) {
             el.partFormError.textContent = 'Veuillez saisir la désignation et le numéro de référence (REF).';
@@ -2046,14 +2119,14 @@
           if (state.editingId) {
             var idx = state.parts.findIndex(function (p) { return p.id === state.editingId; });
             if (idx !== -1) {
-              var updated = { id: state.editingId, name: name, ref: ref, updatedAt: now };
+              var updated = { id: state.editingId, name: name, ref: ref, notes: notes, updatedAt: now };
               state.parts[idx] = updated;
               writeToLocalStorage(state.parts);
               putPartInStore(updated);
               showToast('Pièce mise à jour');
             }
           } else {
-            var created = { id: createId(), name: name, ref: ref, updatedAt: now };
+            var created = { id: createId(), name: name, ref: ref, notes: notes, updatedAt: now };
             state.parts.unshift(created);
             writeToLocalStorage(state.parts);
             putPartInStore(created);
@@ -2117,7 +2190,7 @@
           if (!state.pendingImport || state.pendingImport.length === 0) return;
           var now = Date.now();
           var incoming = state.pendingImport.map(function (item, idx) {
-            return { id: createId(), name: item.name, ref: item.ref, updatedAt: now - idx };
+            return { id: createId(), name: item.name, ref: item.ref, notes: item.notes || '', updatedAt: now - idx };
           });
 
           if (mode === 'replace') {
@@ -2262,21 +2335,39 @@
           el.csvFileInput.addEventListener('change', function (e) {
             var file = e.target.files && e.target.files[0];
             if (!file) return;
+            var isExcel = /\.(xlsx|xls)$/i.test(file.name);
             var reader = new FileReader();
             reader.onload = function (evt) {
-              var result = parseCsvToParts(String(evt.target.result || ''));
-              if (result.parts.length === 0) {
-                showToast('Aucune ligne valide (2 colonnes) trouvée dans le CSV');
+              try {
+                var result;
+                if (isExcel) {
+                  if (!window.GattousNative || !window.GattousNative.parseExcel) {
+                    showToast('Import Excel indisponible');
+                    el.csvFileInput.value = '';
+                    return;
+                  }
+                  var rows = window.GattousNative.parseExcel(evt.target.result);
+                  result = parseRowsToParts(rows, 'Excel');
+                } else {
+                  result = parseCsvToParts(String(evt.target.result || ''));
+                }
+                if (result.parts.length === 0) {
+                  showToast('Aucune ligne valide (Désignation + Référence) trouvée');
+                  el.csvFileInput.value = '';
+                  return;
+                }
+                openImportModal(file.name, result);
+              } catch (err) {
+                showToast('Erreur de lecture du fichier');
                 el.csvFileInput.value = '';
-                return;
               }
-              openImportModal(file.name, result);
             };
             reader.onerror = function () {
               showToast('Impossible de lire le fichier sélectionné');
               el.csvFileInput.value = '';
             };
-            reader.readAsText(file, 'UTF-8');
+            if (isExcel) reader.readAsArrayBuffer(file);
+            else reader.readAsText(file, 'UTF-8');
           });
 
           el.btnExportCsv.addEventListener('click', function () {

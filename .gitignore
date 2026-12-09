@@ -6,3 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
+
+android/
+ios/
+dist/
+*.apk
+*.aab

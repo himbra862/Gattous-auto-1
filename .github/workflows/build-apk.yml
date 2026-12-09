@@ -36,7 +36,7 @@ jobs:
           npx cap add android
           cp -r resources/android/* android/app/src/main/res/
           npx cap sync android
-                 find android/app/src/main/res -type f ! -name "*.png" ! -name "*.xml" -delete
+          find android/app/src/main/res -type f ! -name "*.png" ! -name "*.xml" -delete
 
 
       - name: Build APK
